@@ -1,0 +1,121 @@
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-dark">
+      <div class="topbar-inner">
+        <a routerLink="/students" class="brand-link">
+          <span class="brand-mark" aria-hidden="true">
+            <app-icon name="network" [size]="20" />
+          </span>
+          <div>
+            <div class="brand-title">Student Fee &amp; Due Ledger</div>
+            <div class="brand-subtitle">
+              শিক্ষার্থী ফি ও বকেয়া খাতা ·
+              <span class="mono">Asia/Dhaka (UTC+6) {{ todayDhaka }}</span>
+            </div>
+          </div>
+        </a>
+
+        <div class="branch-picker">
+          <label for="global-branch-select" class="branch-label">
+            Active Branch · সক্রিয় শাখা
+          </label>
+          <div class="branch-controls">
+            <select
+              id="global-branch-select"
+              class="select branch-select"
+              [disabled]="branchContext.loading() || branchContext.branches().length === 0"
+              [value]="branchContext.selectedBranch()?.branchId ?? ''"
+              (change)="onBranchChange($event)"
+            >
+              @if (branchContext.branches().length === 0) {
+                <option value="">No branch · শাখা নেই</option>
+              } @else {
+                @for (branch of branchContext.branches(); track branch.branchId) {
+                  <option [value]="branch.branchId">
+                    {{ branch.branchName }} ({{ branch.branchCode }})
+                  </option>
+                }
+              }
+            </select>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm refresh-branch-btn"
+              (click)="branchContext.loadBranches()"
+              [disabled]="branchContext.loading()"
+              title="Refresh branches · শাখা রিফ্রেশ করুন"
+              aria-label="Refresh branches"
+            >
+              @if (branchContext.loading()) {
+                <span class="busy-pulse"></span>
+              } @else {
+                <app-icon name="refresh" [size]="16" />
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav-bar" aria-label="Main navigation">
+      <div class="nav-inner">
+        <a routerLink="/students" routerLinkActive="active" class="nav-link">
+          <app-icon name="users" [size]="16" />
+          <span>Students · শিক্ষার্থী তালিকা</span>
+        </a>
+        <a routerLink="/admission" routerLinkActive="active" class="nav-link">
+          <app-icon name="user-plus" [size]="16" />
+          <span>Admission · ভর্তি</span>
+        </a>
+        <a routerLink="/collections" routerLinkActive="active" class="nav-link">
+          <app-icon name="calendar" [size]="16" />
+          <span>Daily Collection · দৈনিক কালেকশন</span>
+        </a>
+        <a routerLink="/due-report" routerLinkActive="active" class="nav-link">
+          <app-icon name="bar-chart" [size]="16" />
+          <span>Due Report · বকেয়া রিপোর্ট</span>
+        </a>
+        <a routerLink="/setup" routerLinkActive="active" class="nav-link">
+          <app-icon name="sliders" [size]="16" />
+          <span>Setup (Admin) · সেটআপ</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <app-network-flow-banner [activeBranch]="branchContext.selectedBranch()" />
+
+  <main class="main-container page-enter">
+    @if (branchContext.error()) {
+      <app-alert-banner
+        [message]="branchContext.error()"
+        variant="error"
+        [dismissible]="false"
+      />
+    } @else if (!branchContext.loading() && branchContext.branches().length === 0) {
+      <div class="alert alert-warning" role="status">
+        <div class="alert-content">
+          <app-icon name="alert-circle" [size]="18" />
+          <span>
+            No branches configured yet. Create your first branch in
+            <a routerLink="/setup">Setup (Admin) · সেটআপ</a>.
+            · এখনো কোনো শাখা তৈরি হয়নি, শুরু করতে সেটআপ থেকে শাখা তৈরি করুন।
+          </span>
+        </div>
+      </div>
+    }
+
+    <router-outlet />
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span>
+        API Endpoint: <code class="mono">{{ api.baseUrl }}</code>
+      </span>
+      <span class="footer-tz">
+        <app-icon name="clock" [size]="14" />
+        <span>All timestamps rendered in Bangladesh Time (<span class="mono">Asia/Dhaka, UTC+6</span>) · সকল সময় বাংলাদেশ সময় অনুযায়ী</span>
+      </span>
+    </div>
+  </footer>
+</div>

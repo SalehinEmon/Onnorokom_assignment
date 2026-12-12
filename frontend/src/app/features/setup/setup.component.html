@@ -1,0 +1,362 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">
+      <app-icon name="sliders" [size]="26" />
+      <span>Setup (Admin) · সেটআপ</span>
+    </h1>
+    <p class="page-subtitle">
+      Configure network branches, define programs with course nodes, and update current course fees.
+      · শাখা তৈরি করুন, কোর্সসহ প্রোগ্রাম যোগ করুন এবং কোর্সের ফি পরিবর্তন করুন।
+    </p>
+  </div>
+</div>
+
+<app-alert-banner [message]="errorMessage()" variant="error" (dismissed)="errorMessage.set(null)" />
+<app-alert-banner [message]="successMessage()" variant="success" (dismissed)="successMessage.set(null)" />
+
+<div class="split-grid setup-grid">
+  <section class="card reveal-card stagger-1">
+    <h2 class="card-title">
+      <span class="card-title-node">
+        <span class="node-dot"></span>
+        <span>Create Branch · নতুন শাখা তৈরি</span>
+      </span>
+      <span class="badge badge-primary mono">POST /branches</span>
+    </h2>
+
+    <form [formGroup]="branchForm" (ngSubmit)="submitBranch()" class="stack">
+      <div class="form-grid">
+        <div class="field">
+          <label for="branchCode">Branch Code · শাখার কোড *</label>
+          <input
+            id="branchCode"
+            type="text"
+            class="input mono"
+            formControlName="branchCode"
+            placeholder="e.g. DHK-01"
+            maxlength="30"
+          />
+          @if (branchForm.controls.branchCode.touched && branchForm.controls.branchCode.invalid) {
+            <span class="field-error">Required (max 30 chars) · কোড আবশ্যক</span>
+          }
+        </div>
+        <div class="field">
+          <label for="branchName">Branch Name · শাখার নাম *</label>
+          <input
+            id="branchName"
+            type="text"
+            class="input"
+            formControlName="branchName"
+            placeholder="e.g. Dhaka Mirpur"
+            maxlength="150"
+          />
+          @if (branchForm.controls.branchName.touched && branchForm.controls.branchName.invalid) {
+            <span class="field-error">Required (max 150 chars) · নাম আবশ্যক</span>
+          }
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" [disabled]="submittingBranch()">
+          @if (submittingBranch()) {
+            <span class="busy-pulse"></span>
+            <span>Creating... · তৈরি হচ্ছে...</span>
+          } @else {
+            <app-icon name="plus" [size]="16" />
+            <span>Create Branch · শাখা তৈরি করুন</span>
+          }
+        </button>
+      </div>
+    </form>
+
+    <hr class="divider" />
+
+    <h3 class="sub-heading">
+      <app-icon name="building" [size]="16" />
+      <span>Existing Branch Nodes · বিদ্যমান শাখাসমূহ ({{ branchContext.branches().length }})</span>
+    </h3>
+
+    @if (branchContext.loading() && branchContext.branches().length === 0) {
+      <app-skeleton-block [rows]="3" />
+    } @else if (branchContext.branches().length === 0) {
+      <app-empty-state
+        icon="building"
+        title="No branches configured · কোনো শাখা নেই"
+        description="Create your first branch node above to enable admissions and daily cash reconciliation."
+      />
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Code · কোড</th>
+              <th>Name · নাম</th>
+              <th>Created (Dhaka) · সময়</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (branch of branchContext.branches(); track branch.branchId) {
+              <tr>
+                <td class="num">#{{ branch.branchId }}</td>
+                <td><code>{{ branch.branchCode }}</code></td>
+                <td><strong>{{ branch.branchName }}</strong></td>
+                <td class="mono time-cell">{{ branch.createdAt | dhakaDateTime }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="card reveal-card stagger-2">
+    <h2 class="card-title">
+      <span class="card-title-node">
+        <span class="node-dot accent"></span>
+        <span>Create Program &amp; Courses · প্রোগ্রাম ও কোর্স</span>
+      </span>
+      <span class="badge badge-primary mono">POST /programs</span>
+    </h2>
+
+    <form [formGroup]="programForm" (ngSubmit)="submitProgram()" class="stack">
+      <div class="form-grid">
+        <div class="field">
+          <label for="programCode">Program Code · প্রোগ্রাম কোড *</label>
+          <input
+            id="programCode"
+            type="text"
+            class="input mono"
+            formControlName="programCode"
+            placeholder="e.g. WEB-2027"
+            maxlength="30"
+          />
+        </div>
+        <div class="field">
+          <label for="programName">Program Name · প্রোগ্রামের নাম *</label>
+          <input
+            id="programName"
+            type="text"
+            class="input"
+            formControlName="programName"
+            placeholder="e.g. Web Development - Spring 2027"
+            maxlength="150"
+          />
+        </div>
+      </div>
+
+      <div class="mode-switch">
+        <button
+          type="button"
+          class="btn btn-sm"
+          [class.btn-primary]="programCourseMode() === 'new'"
+          [class.btn-secondary]="programCourseMode() !== 'new'"
+          (click)="setProgramMode('new')"
+        >
+          <app-icon name="plus" [size]="14" />
+          <span>New Courses · নতুন কোর্স</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm"
+          [class.btn-primary]="programCourseMode() === 'existing'"
+          [class.btn-secondary]="programCourseMode() !== 'existing'"
+          [disabled]="uniqueExistingCourses().length === 0"
+          (click)="setProgramMode('existing')"
+        >
+          <app-icon name="layers" [size]="14" />
+          <span>Existing Courses · বিদ্যমান কোর্স ({{ uniqueExistingCourses().length }})</span>
+        </button>
+      </div>
+
+      @if (programCourseMode() === 'new') {
+        <div formArrayName="courses" class="course-rows">
+          @for (row of courseRows.controls; track $index) {
+            <div [formGroupName]="$index" class="course-row">
+              <div class="field">
+                <label [for]="'courseCode-' + $index">Code · কোড *</label>
+                <input
+                  [id]="'courseCode-' + $index"
+                  type="text"
+                  class="input mono"
+                  formControlName="courseCode"
+                  placeholder="FE-101"
+                  maxlength="30"
+                />
+              </div>
+              <div class="field">
+                <label [for]="'courseName-' + $index">Course Name · কোর্স *</label>
+                <input
+                  [id]="'courseName-' + $index"
+                  type="text"
+                  class="input"
+                  formControlName="courseName"
+                  placeholder="Frontend"
+                  maxlength="150"
+                />
+              </div>
+              <div class="field">
+                <label [for]="'courseFee-' + $index">Fee (৳) · ফি *</label>
+                <input
+                  [id]="'courseFee-' + $index"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  class="input num"
+                  formControlName="courseFee"
+                />
+              </div>
+              <div class="row-remove">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  [disabled]="courseRows.length === 1"
+                  (click)="removeCourseRow($index)"
+                  title="Remove course · বাদ দিন"
+                  aria-label="Remove course row"
+                >
+                  <app-icon name="x" [size]="15" />
+                </button>
+              </div>
+            </div>
+          }
+          <div>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="addCourseRow()">
+              <app-icon name="plus" [size]="15" />
+              <span>Add Another Course · আরও কোর্স যোগ করুন</span>
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="existing-courses-list">
+          @for (c of uniqueExistingCourses(); track c.courseId) {
+            <label class="checkbox-card">
+              <input
+                type="checkbox"
+                [checked]="selectedExistingCourseIds().includes(c.courseId)"
+                (change)="toggleExistingCourse(c.courseId, $any($event.target).checked)"
+              />
+              <span class="checkbox-card-text">
+                <strong>{{ c.courseName }}</strong>
+                <code>{{ c.courseCode }}</code>
+              </span>
+              <span class="num">{{ c.courseFee | taka }}</span>
+            </label>
+          }
+        </div>
+      }
+
+      <div class="actions">
+        <button type="submit" class="btn btn-accent" [disabled]="submittingProgram()">
+          @if (submittingProgram()) {
+            <span class="busy-pulse"></span>
+            <span>Saving... · সংরক্ষণ হচ্ছে...</span>
+          } @else {
+            <app-icon name="check" [size]="16" />
+            <span>Create Program · প্রোগ্রাম তৈরি করুন</span>
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<section class="card programs-card reveal-card stagger-3">
+  <div class="card-title">
+    <span class="card-title-node">
+      <span class="node-dot success"></span>
+      <span>Programs &amp; Course Fee Matrix · প্রোগ্রাম ও কোর্স ফি পরিবর্তন</span>
+    </span>
+    <button type="button" class="btn btn-secondary btn-sm" (click)="loadPrograms()" [disabled]="loadingPrograms()">
+      @if (loadingPrograms()) {
+        <span class="busy-pulse"></span>
+        <span>Refreshing...</span>
+      } @else {
+        <app-icon name="refresh" [size]="15" />
+        <span>Refresh · রিফ্রেশ</span>
+      }
+    </button>
+  </div>
+
+  <p class="field-hint note-line">
+    Updating a course fee applies only to future admissions. Existing enrolled students preserve their fee at enrollment.
+    · কোর্স ফি বদলালে আগে ভর্তি হওয়া শিক্ষার্থীর ফি বা বকেয়া বদলাবে না।
+  </p>
+
+  @if (loadingPrograms() && programs().length === 0) {
+    <app-skeleton-block [rows]="4" />
+  } @else if (programs().length === 0) {
+    <app-empty-state
+      icon="layers"
+      title="No programs available · কোনো প্রোগ্রাম নেই"
+      description="Create a program with at least one course in the panel above to start enrolling students."
+    />
+  } @else {
+    <div class="programs-list">
+      @for (program of programs(); track program.programId) {
+        <div class="program-block">
+          <div class="program-head">
+            <div class="program-head-title">
+              <app-icon name="layers" [size]="16" />
+              <strong>{{ program.programName }}</strong>
+              <span class="badge badge-neutral mono">{{ program.programCode }}</span>
+            </div>
+            <span class="field-hint mono">
+              Courses: {{ program.courses.length }} · Updated: {{ program.updatedAt | dhakaDateTime }}
+            </span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Code · কোড</th>
+                  <th>Course Name · কোর্স</th>
+                  <th class="right">Current Fee · বর্তমান ফি</th>
+                  <th>Update Fee · নতুন ফি (৳)</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (course of program.courses; track course.courseId) {
+                  <tr>
+                    <td class="num">#{{ course.courseId }}</td>
+                    <td><code>{{ course.courseCode }}</code></td>
+                    <td>{{ course.courseName }}</td>
+                    <td class="right num"><strong>{{ course.courseFee | taka }}</strong></td>
+                    <td>
+                      <div class="fee-edit-row">
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          class="input fee-input num"
+                          [value]="feeDrafts()[course.courseId] ?? course.courseFee"
+                          (input)="onFeeDraftChange(course.courseId, $event)"
+                          [attr.aria-label]="'New fee for ' + course.courseName"
+                        />
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-sm"
+                          [disabled]="updatingCourseId() !== null"
+                          (click)="updateCourseFee(course)"
+                        >
+                          @if (updatingCourseId() === course.courseId) {
+                            <span class="busy-pulse"></span>
+                          } @else {
+                            <app-icon name="check" [size]="14" />
+                          }
+                          <span>Update Fee · আপডেট</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

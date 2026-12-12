@@ -1,0 +1,77 @@
+.breadcrumb {
+  margin-bottom: 8px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.paid-text {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.time-cell {
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+}
+
+.course-due-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+  border: 1px solid rgba(0, 86, 145, 0.22);
+  font-size: 0.9rem;
+}
+
+.amount-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.payments-card {
+  margin-top: 20px;
+}
+
+.reversed-row {
+  opacity: 0.72;
+  background: var(--color-surface-muted);
+}
+
+.reverse-confirm-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 248px;
+}
+
+.reason-input {
+  padding: 7px 10px;
+  font-size: 0.86rem;
+}
+
+.reverse-confirm-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}

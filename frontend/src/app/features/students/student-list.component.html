@@ -1,0 +1,162 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">
+      <app-icon name="users" [size]="26" />
+      <span>Students · শিক্ষার্থী তালিকা</span>
+    </h1>
+    <p class="page-subtitle">
+      Search students by name or mobile number and inspect payable, paid, and due ledger nodes.
+      · নাম বা মোবাইল নম্বর দিয়ে শিক্ষার্থী খুঁজুন এবং ফি, জমা ও বকেয়া দেখুন।
+    </p>
+  </div>
+  <div class="header-actions">
+    <a routerLink="/admission" class="btn btn-primary">
+      <app-icon name="user-plus" [size]="16" />
+      <span>New Admission · নতুন ভর্তি</span>
+    </a>
+    <button type="button" class="btn btn-secondary" (click)="loadData()" [disabled]="loading()">
+      @if (loading()) {
+        <span class="busy-pulse"></span>
+        <span>Loading...</span>
+      } @else {
+        <app-icon name="refresh" [size]="16" />
+        <span>Refresh · রিফ্রেশ</span>
+      }
+    </button>
+  </div>
+</div>
+
+<app-alert-banner [message]="errorMessage()" variant="error" (dismissed)="errorMessage.set(null)" />
+
+<div class="kpi-grid-4">
+  <div class="kpi-card reveal-card stagger-1">
+    <div class="kpi-label">
+      <app-icon name="users" [size]="15" />
+      <span>Students · শিক্ষার্থী</span>
+    </div>
+    <div class="kpi-value num">{{ filteredStudents().length }}</div>
+  </div>
+  <div class="kpi-card accent-top reveal-card stagger-2">
+    <div class="kpi-label">
+      <app-icon name="layers" [size]="15" />
+      <span>Total Payable · মোট ফি</span>
+    </div>
+    <div class="kpi-value num">{{ totals().totalFee | taka }}</div>
+  </div>
+  <div class="kpi-card success-top reveal-card stagger-3">
+    <div class="kpi-label">
+      <app-icon name="check" [size]="15" />
+      <span>Total Paid · মোট জমা</span>
+    </div>
+    <div class="kpi-value success num">{{ totals().totalPaid | taka }}</div>
+  </div>
+  <div class="kpi-card danger-top reveal-card stagger-4">
+    <div class="kpi-label">
+      <app-icon name="alert-circle" [size]="15" />
+      <span>Total Due · মোট বকেয়া</span>
+    </div>
+    <div class="kpi-value danger num">{{ totals().totalDue | taka }}</div>
+  </div>
+</div>
+
+<section class="card reveal-card stagger-2">
+  <div class="filter-bar">
+    <div class="search-box">
+      <label for="student-search" class="sr-only">Search by name or mobile</label>
+      <div class="search-input-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <app-icon name="search" [size]="16" />
+        </span>
+        <input
+          id="student-search"
+          type="search"
+          class="input search-input"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+          placeholder="Search by name, mobile, or email · নাম বা মোবাইল দিয়ে খুঁজুন..."
+        />
+      </div>
+    </div>
+
+    <div class="filter-toggles">
+      <label class="toggle-chip">
+        <input
+          type="checkbox"
+          [checked]="onlyActiveBranch()"
+          (change)="onlyActiveBranch.set($any($event.target).checked)"
+        />
+        <span>Active branch only · শুধু সক্রিয় শাখা</span>
+      </label>
+
+      <label class="toggle-chip">
+        <input
+          type="checkbox"
+          [checked]="onlyWithDue()"
+          (change)="onlyWithDue.set($any($event.target).checked)"
+        />
+        <span>Due &gt; 0 only · শুধু বকেয়া</span>
+      </label>
+    </div>
+  </div>
+
+  @if (loading() && students().length === 0) {
+    <app-skeleton-block [rows]="5" />
+  } @else if (filteredStudents().length === 0) {
+    <app-empty-state
+      icon="users"
+      title="No matching students found · কোনো শিক্ষার্থী পাওয়া যায়নি"
+      description="Try clearing your search filters or admit a new student to begin tracking fees and payments."
+      [actionLabel]="students().length === 0 ? 'Admit First Student · প্রথম শিক্ষার্থী ভর্তি করুন' : null"
+      [actionRoute]="students().length === 0 ? '/admission' : null"
+    />
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Student · শিক্ষার্থী</th>
+            <th>Branch · শাখা</th>
+            <th>Program · প্রোগ্রাম</th>
+            <th>Admitted · তারিখ</th>
+            <th class="right">Payable · মোট ফি</th>
+            <th class="right">Paid · জমা</th>
+            <th class="right">Due · বকেয়া</th>
+            <th>Action · কাজ</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (student of filteredStudents(); track student.studentId) {
+            <tr>
+              <td class="num">#{{ student.studentId }}</td>
+              <td>
+                <a [routerLink]="['/students', student.studentId]" class="student-link">
+                  {{ student.studentName }}
+                </a>
+                <div class="field-hint mono">{{ student.phone }} · {{ student.email }}</div>
+              </td>
+              <td>{{ getBranchName(student.branchId) }}</td>
+              <td>{{ getProgramName(student.programId) }}</td>
+              <td class="mono date-cell">{{ student.createdAt | dhakaDate }}</td>
+              <td class="right num">{{ student.totalFee | taka }}</td>
+              <td class="right num paid-cell">{{ student.totalPaid | taka }}</td>
+              <td class="right num">
+                @if (student.due > 0) {
+                  <span class="badge badge-danger">{{ student.due | taka }}</span>
+                } @else {
+                  <span class="badge badge-success">Paid · পরিশোধিত</span>
+                }
+              </td>
+              <td>
+                <a [routerLink]="['/students', student.studentId]" class="btn btn-secondary btn-sm">
+                  <span>Details &amp; Pay · বিস্তারিত</span>
+                  <app-icon name="arrow-right" [size]="14" />
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

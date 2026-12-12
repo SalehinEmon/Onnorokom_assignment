@@ -1,0 +1,37 @@
+.filter-card {
+  margin-bottom: 20px;
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+}
+
+.controls-row .field {
+  min-width: 260px;
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+
+.paid-cell {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.due-text {
+  color: var(--color-danger);
+}
+
+.nested-cell {
+  background: var(--color-surface-muted);
+  padding: 14px;
+}
+
+.nested-wrap {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}

@@ -1,0 +1,147 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  margin: 20px 0;
+}
+
+.sub-heading {
+  margin: 0 0 12px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.time-cell {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.mode-switch {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.course-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.course-row {
+  display: grid;
+  grid-template-columns: 112px 1fr 126px auto;
+  gap: 10px;
+  align-items: end;
+  padding: 12px;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.row-remove {
+  padding-bottom: 2px;
+}
+
+.existing-courses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.checkbox-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-muted);
+  cursor: pointer;
+}
+
+.checkbox-card-text {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.programs-card {
+  margin-top: 20px;
+}
+
+.note-line {
+  margin: 0 0 16px;
+}
+
+.programs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.program-block {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.program-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--color-secondary);
+  color: #ffffff;
+}
+
+.program-head .field-hint {
+  color: #cbd5e1;
+}
+
+.program-head .badge-neutral {
+  background: #22262b;
+  color: #67e8f9;
+  border-color: #4f565f;
+}
+
+.program-head-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fee-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fee-input {
+  width: 124px;
+}
+
+@media (max-width: 768px) {
+  .course-row {
+    grid-template-columns: 1fr;
+  }
+}

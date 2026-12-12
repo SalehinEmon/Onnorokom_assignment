@@ -1,0 +1,99 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.courses-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.course-bulk-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.empty-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  background: var(--color-surface-muted);
+}
+
+.course-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.course-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-muted);
+  cursor: pointer;
+  transition: border-color 200ms ease-out, background-color 200ms ease-out;
+}
+
+.course-option.selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.course-option-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.course-fee-pill {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.preview-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--color-secondary);
+  color: #ffffff;
+  border-radius: var(--radius);
+}
+
+.preview-total {
+  color: #67e8f9;
+  font-size: 1.05rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+  flex-wrap: wrap;
+}
+
+.student-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+}

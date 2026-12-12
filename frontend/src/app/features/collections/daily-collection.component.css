@@ -1,0 +1,31 @@
+.filter-card {
+  margin-bottom: 20px;
+}
+
+.controls-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(190px, 240px) auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.time-cell {
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+}
+
+.amount-positive {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.amount-negative {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .controls-row {
+    grid-template-columns: 1fr;
+  }
+}

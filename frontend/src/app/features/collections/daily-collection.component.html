@@ -1,0 +1,172 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">
+      <app-icon name="calendar" [size]="26" />
+      <span>Daily Collection Report · দৈনিক কালেকশন রিপোর্ট</span>
+    </h1>
+    <p class="page-subtitle">
+      Cash reconciliation by branch node and date (<span class="mono">Asia/Dhaka, UTC+6</span>).
+      · শাখা ও তারিখ অনুযায়ী দৈনিক আদায় এবং রিভার্সাল হিসাব।
+    </p>
+  </div>
+</div>
+
+<app-alert-banner [message]="errorMessage()" variant="error" (dismissed)="errorMessage.set(null)" />
+
+<section class="card filter-card reveal-card stagger-1">
+  <div class="controls-row">
+    <div class="field">
+      <label for="collection-branch">Branch · শাখা</label>
+      <select
+        id="collection-branch"
+        class="select"
+        [value]="branchId() ?? ''"
+        (change)="onBranchSelect($event)"
+        [disabled]="branchContext.branches().length === 0"
+      >
+        @if (branchContext.branches().length === 0) {
+          <option value="">No branch · শাখা নেই</option>
+        } @else {
+          @for (branch of branchContext.branches(); track branch.branchId) {
+            <option [value]="branch.branchId">
+              {{ branch.branchName }} ({{ branch.branchCode }})
+            </option>
+          }
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="collection-date">Date (Asia/Dhaka) · তারিখ</label>
+      <input
+        id="collection-date"
+        type="date"
+        class="input mono"
+        [value]="selectedDate()"
+        (change)="onDateChange($event)"
+      />
+    </div>
+
+    <div class="refresh-wrap">
+      <button type="button" class="btn btn-secondary" (click)="refresh()" [disabled]="loading() || !branchId()">
+        @if (loading()) {
+          <span class="busy-pulse"></span>
+          <span>Loading...</span>
+        } @else {
+          <app-icon name="refresh" [size]="16" />
+          <span>Refresh · রিফ্রেশ</span>
+        }
+      </button>
+    </div>
+  </div>
+</section>
+
+@if (report(); as data) {
+  <div class="kpi-grid-4">
+    <div class="kpi-card success-top reveal-card stagger-1">
+      <div class="kpi-label">
+        <app-icon name="wallet" [size]="15" />
+        <span>Gross Payments · মোট আদায়</span>
+      </div>
+      <div class="kpi-value success num">{{ grossPayments() | taka }}</div>
+    </div>
+    <div class="kpi-card danger-top reveal-card stagger-2">
+      <div class="kpi-label">
+        <app-icon name="rotate-ccw" [size]="15" />
+        <span>Reversals · রিভার্সাল</span>
+      </div>
+      <div class="kpi-value danger num">{{ totalReversals() | taka }}</div>
+    </div>
+    <div class="kpi-card accent-top reveal-card stagger-3">
+      <div class="kpi-label">
+        <app-icon name="check" [size]="15" />
+        <span>Net Cash Collection · নিট ক্যাশ</span>
+      </div>
+      <div class="kpi-value num">{{ data.totalCollection | taka }}</div>
+    </div>
+    <div class="kpi-card reveal-card stagger-4">
+      <div class="kpi-label">
+        <app-icon name="layers" [size]="15" />
+        <span>Transactions · লেনদেন সংখ্যা</span>
+      </div>
+      <div class="kpi-value num">{{ data.collections.length }}</div>
+    </div>
+  </div>
+
+  <section class="card reveal-card stagger-2">
+    <h2 class="card-title">
+      <span class="card-title-node">
+        <span class="node-dot success"></span>
+        <span>Ledger Entries · লেনদেনের তালিকা</span>
+      </span>
+      <span class="badge badge-neutral mono">{{ data.date }}</span>
+    </h2>
+
+    @if (data.collections.length === 0) {
+      <app-empty-state
+        icon="calendar"
+        title="No collections recorded · কোনো কালেকশন নেই"
+        [description]="'No payments or reversals were logged for this branch on ' + data.date + '.'"
+      />
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Type · ধরন</th>
+              <th>Payment ID</th>
+              <th>Student · শিক্ষার্থী</th>
+              <th>Enrollment ID</th>
+              <th>Time (Dhaka) · সময়</th>
+              <th class="right">Amount · অঙ্ক</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of data.collections; track $index) {
+              <tr>
+                <td>
+                  @if (entry.entryType === 'Reversal' || entry.amount < 0) {
+                    <span class="badge badge-danger">
+                      <app-icon name="rotate-ccw" [size]="12" />
+                      <span>Reversal · রিভার্সাল</span>
+                    </span>
+                  } @else {
+                    <span class="badge badge-success">
+                      <app-icon name="check" [size]="12" />
+                      <span>Payment · আদায়</span>
+                    </span>
+                  }
+                </td>
+                <td class="num">#{{ entry.paymentId }}</td>
+                <td>
+                  <a [routerLink]="['/students', entry.studentId]">
+                    {{ entry.studentName }}
+                  </a>
+                </td>
+                <td class="num">#{{ entry.studentCourseId }}</td>
+                <td class="mono time-cell">{{ entry.collectedAt | dhakaDateTime }}</td>
+                <td
+                  class="right num"
+                  [class.amount-positive]="entry.amount >= 0"
+                  [class.amount-negative]="entry.amount < 0"
+                >
+                  {{ entry.amount | taka }}
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="5">Net Total Collection · নিট মোট কালেকশন</td>
+              <td class="right num">{{ data.totalCollection | taka }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    }
+  </section>
+} @else if (loading()) {
+  <div class="card">
+    <app-skeleton-block [rows]="4" />
+  </div>
+}
