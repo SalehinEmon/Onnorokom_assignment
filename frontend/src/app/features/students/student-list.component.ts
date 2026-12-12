@@ -1,10 +1,12 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
-import { Program, StudentSummary } from '../../core/models/api.models';
-import { DhakaDatePipe, TakaPipe } from '../../core/pipes/dhaka-format.pipes';
-import { ApiClientService } from '../../core/services/api-client.service';
+import { Program } from '../../core/models/program.model';
+import { StudentSummary } from '../../core/models/student-summary.model';
+import { DhakaDatePipe, TakaPipe } from '../../core/pipes/date-format-pipes';
 import { BranchContextService } from '../../core/services/branch-context.service';
+import { ProgramService } from '../../core/services/program.service';
+import { StudentService } from '../../core/services/student.service';
 import { extractApiErrorMessage } from '../../core/utils/api-error.util';
 import { AlertBannerComponent } from '../../shared/components/alert-banner.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
@@ -27,7 +29,8 @@ import { SkeletonBlockComponent } from '../../shared/components/skeleton-block.c
   styleUrl: './student-list.component.css',
 })
 export class StudentListComponent implements OnInit {
-  private readonly api = inject(ApiClientService);
+  private readonly studentService = inject(StudentService);
+  private readonly programService = inject(ProgramService);
   protected readonly branchContext = inject(BranchContextService);
 
   readonly students = signal<StudentSummary[]>([]);
@@ -102,8 +105,8 @@ export class StudentListComponent implements OnInit {
     this.errorMessage.set(null);
 
     forkJoin({
-      students: this.api.getStudents(),
-      programs: this.api.getPrograms(),
+      students: this.studentService.getStudents(),
+      programs: this.programService.getPrograms(),
     })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({

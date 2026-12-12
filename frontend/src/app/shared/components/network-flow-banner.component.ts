@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { Branch } from '../../core/models/api.models';
+import { Branch } from '../../core/models/branch.model';
 import { IconComponent } from './icon.component';
 
 @Component({

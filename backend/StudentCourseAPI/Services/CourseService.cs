@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
 using StudentCourseAPI.Data;
 using StudentCourseAPI.Models.Requests;
 using StudentCourseAPI.Services.Interfaces;
 
 namespace StudentCourseAPI.Services;
 
-public sealed class CourseService(ApplicationDbContext db) : ICourseService
+public sealed class CourseService(ApplicationDbContext db, HybridCache cache) : ICourseService
 {
     public async Task<ServiceResult<object>> UpdateFeeAsync(int courseId, UpdateCourseFeeRequest request, CancellationToken cancellationToken)
     {
@@ -22,6 +23,7 @@ public sealed class CourseService(ApplicationDbContext db) : ICourseService
 
         course.CourseFee = request.CourseFee;
         await db.SaveChangesAsync(cancellationToken);
+        await cache.RemoveAsync(ServiceCacheKeys.Programs, cancellationToken);
 
         return ServiceResult<object>.Success(new
         {

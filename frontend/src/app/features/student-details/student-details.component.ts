@@ -2,15 +2,15 @@ import { Component, computed, effect, inject, input, signal, untracked } from '@
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
-import {
-  PaymentRecord,
-  Program,
-  StudentCourseLedger,
-  StudentDetailsResponse,
-} from '../../core/models/api.models';
-import { DhakaDateTimePipe, TakaPipe } from '../../core/pipes/dhaka-format.pipes';
-import { ApiClientService } from '../../core/services/api-client.service';
+import { PaymentRecord } from '../../core/models/payment-record.model';
+import { Program } from '../../core/models/program.model';
+import { StudentCourseLedger } from '../../core/models/student-course-ledger.model';
+import { StudentDetailsResponse } from '../../core/models/student-details-response.model';
+import { DhakaDateTimePipe, TakaPipe } from '../../core/pipes/date-format-pipes';
 import { BranchContextService } from '../../core/services/branch-context.service';
+import { PaymentService } from '../../core/services/payment.service';
+import { ProgramService } from '../../core/services/program.service';
+import { StudentService } from '../../core/services/student.service';
 import { extractApiErrorMessage } from '../../core/utils/api-error.util';
 import { AlertBannerComponent } from '../../shared/components/alert-banner.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
@@ -43,7 +43,9 @@ export class StudentDetailsComponent {
   readonly studentId = input.required<string>();
 
   private readonly fb = inject(FormBuilder);
-  private readonly api = inject(ApiClientService);
+  private readonly studentService = inject(StudentService);
+  private readonly programService = inject(ProgramService);
+  private readonly paymentService = inject(PaymentService);
   protected readonly branchContext = inject(BranchContextService);
 
   readonly details = signal<StudentDetailsResponse | null>(null);
@@ -132,8 +134,8 @@ export class StudentDetailsComponent {
     this.errorMessage.set(null);
 
     forkJoin({
-      details: this.api.getStudentById(id),
-      programs: this.api.getPrograms(),
+      details: this.studentService.getStudentById(id),
+      programs: this.programService.getPrograms(),
     })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
@@ -214,7 +216,7 @@ export class StudentDetailsComponent {
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    this.api
+    this.paymentService
       .receivePayment(id, { studentCourseId, amount })
       .pipe(finalize(() => this.submittingPayment.set(false)))
       .subscribe({
@@ -257,7 +259,7 @@ export class StudentDetailsComponent {
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    this.api
+    this.paymentService
       .reversePayment(paymentId)
       .pipe(finalize(() => this.reversingPaymentId.set(null)))
       .subscribe({

@@ -1,12 +1,19 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
 using StudentCourseAPI.Data;
 using StudentCourseAPI.Models;
 using StudentCourseAPI.Models.Requests;
+using StudentCourseAPI.Models.Responses;
 using StudentCourseAPI.Services.Interfaces;
 
 namespace StudentCourseAPI.Services;
 
-public sealed class ProgramService(ApplicationDbContext db) : IProgramService
+internal static class ServiceCacheKeys
+{
+    public const string Programs = "programs:all";
+}
+
+public sealed class ProgramService(ApplicationDbContext db, HybridCache cache) : IProgramService
 {
     public async Task<ServiceResult<object>> CreateAsync(CreateProgramRequest request, CancellationToken cancellationToken)
     {
@@ -111,6 +118,8 @@ public sealed class ProgramService(ApplicationDbContext db) : IProgramService
             courseIds.AddRange(courses);
         }
 
+        await cache.RemoveAsync(ServiceCacheKeys.Programs, cancellationToken);
+
         return ServiceResult<object>.Success(new
         {
             program.ProgramId,
@@ -122,33 +131,39 @@ public sealed class ProgramService(ApplicationDbContext db) : IProgramService
 
     public async Task<object> GetAllAsync(CancellationToken cancellationToken)
     {
-        var programs = await db.Programs.AsNoTracking().OrderBy(program => program.ProgramId).ToListAsync(cancellationToken);
-        var courses = await (from programCourse in db.ProgramCourses.AsNoTracking()
-                             join course in db.Courses.AsNoTracking() on programCourse.CourseId equals course.CourseId
-                             select new
-                             {
-                                 programCourse.ProgramId,
-                                 course.CourseId,
-                                 course.CourseCode,
-                                 course.CourseName,
-                                 course.CourseFee
-                             }).ToListAsync(cancellationToken);
+        return await cache.GetOrCreateAsync(
+            ServiceCacheKeys.Programs,
+            async token =>
+            {
+                var programs = await db.Programs.AsNoTracking()
+                    .OrderBy(program => program.ProgramId)
+                    .ToListAsync(token);
+                var courses = await (from programCourse in db.ProgramCourses.AsNoTracking()
+                                     join course in db.Courses.AsNoTracking() on programCourse.CourseId equals course.CourseId
+                                     select new
+                                     {
+                                         programCourse.ProgramId,
+                                         course.CourseId,
+                                         course.CourseCode,
+                                         course.CourseName,
+                                         course.CourseFee
+                                     }).ToListAsync(token);
 
-        return programs.Select(program => new
-        {
-            program.ProgramId,
-            program.ProgramName,
-            program.ProgramCode,
-            program.CreatedAt,
-            program.UpdatedAt,
-            Courses = courses.Where(course => course.ProgramId == program.ProgramId)
-                .Select(course => new
-                {
-                    course.CourseId,
-                    course.CourseCode,
-                    course.CourseName,
-                    course.CourseFee
-                })
-        });
+                return programs.Select(program => new ProgramResponse(
+                    program.ProgramId,
+                    program.ProgramName,
+                    program.ProgramCode,
+                    program.CreatedAt,
+                    program.UpdatedAt,
+                    courses.Where(course => course.ProgramId == program.ProgramId)
+                        .Select(course => new CourseResponse(
+                            course.CourseId,
+                            course.CourseCode,
+                            course.CourseName,
+                            course.CourseFee))
+                        .ToList()))
+                    .ToList();
+            },
+            cancellationToken: cancellationToken);
     }
 }

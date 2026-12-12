@@ -111,6 +111,7 @@ code {
     opacity: 0;
     transform: translateY(16px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -121,6 +122,7 @@ code {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -130,6 +132,7 @@ code {
   0% {
     background-position: -200% 0;
   }
+
   100% {
     background-position: 200% 0;
   }
@@ -143,10 +146,21 @@ code {
   animation: fadeSlideUp 420ms ease-out both;
 }
 
-.stagger-1 { animation-delay: 0ms; }
-.stagger-2 { animation-delay: 80ms; }
-.stagger-3 { animation-delay: 160ms; }
-.stagger-4 { animation-delay: 240ms; }
+.stagger-1 {
+  animation-delay: 0ms;
+}
+
+.stagger-2 {
+  animation-delay: 80ms;
+}
+
+.stagger-3 {
+  animation-delay: 160ms;
+}
+
+.stagger-4 {
+  animation-delay: 240ms;
+}
 
 /* Page Header */
 .page-header {
@@ -190,7 +204,7 @@ code {
   transition: box-shadow 200ms ease-out, border-color 200ms ease-out;
 }
 
-.card + .card {
+.card+.card {
   margin-top: 20px;
 }
 
@@ -215,7 +229,7 @@ code {
 .node-dot {
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: 25%;
   background: var(--color-primary);
   box-shadow: 0 0 0 3px var(--color-primary-soft);
   flex-shrink: 0;
@@ -262,8 +276,8 @@ code {
 
 .kpi-card {
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-top: 3px solid var(--color-primary);
+  /* border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-primary); */
   border-radius: var(--radius);
   padding: 16px 18px;
   box-shadow: var(--shadow-card);
@@ -530,7 +544,7 @@ code {
   align-items: center;
   gap: 5px;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 100px;
   font-size: 0.78rem;
   font-weight: 600;
   line-height: 1.4;
@@ -631,11 +645,13 @@ code {
 }
 
 @keyframes pulseDot {
+
   0%,
   100% {
     opacity: 0.35;
     transform: scale(0.85);
   }
+
   50% {
     opacity: 1;
     transform: scale(1.1);
@@ -647,6 +663,7 @@ code {
   .kpi-grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .split-grid,
   .split-grid-reverse,
   .kpi-grid-asymmetric {
@@ -655,10 +672,12 @@ code {
 }
 
 @media (max-width: 768px) {
+
   .form-grid,
   .kpi-grid-4 {
     grid-template-columns: 1fr;
   }
+
   .card {
     padding: 16px;
   }

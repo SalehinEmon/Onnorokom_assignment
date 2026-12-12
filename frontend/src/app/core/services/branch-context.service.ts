@@ -1,14 +1,14 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { catchError, finalize, of, tap } from 'rxjs';
-import { Branch } from '../models/api.models';
+import { Branch } from '../models/branch.model';
 import { extractApiErrorMessage } from '../utils/api-error.util';
-import { ApiClientService } from './api-client.service';
+import { BranchService } from './branch.service';
 
 const STORAGE_KEY = 'student_course_active_branch_id';
 
 @Injectable({ providedIn: 'root' })
 export class BranchContextService {
-  private readonly api = inject(ApiClientService);
+  private readonly branchService = inject(BranchService);
 
   readonly branches = signal<Branch[]>([]);
   readonly selectedBranchId = signal<number | null>(this.readStoredBranchId());
@@ -28,7 +28,7 @@ export class BranchContextService {
     this.loading.set(true);
     this.error.set(null);
 
-    this.api
+    this.branchService
       .getBranches()
       .pipe(
         tap((list) => {

@@ -4,10 +4,10 @@
       <app-icon name="user-plus" [size]="26" />
       <span>Student Admission · শিক্ষার্থী ভর্তি</span>
     </h1>
-    <p class="page-subtitle">
+    <!-- <p class="page-subtitle">
       Enroll a student into an active branch node, assign a program, and select courses to generate the payable ledger.
       · শাখা, প্রোগ্রাম ও এক বা একাধিক কোর্সে শিক্ষার্থী ভর্তি করুন।
-    </p>
+    </p> -->
   </div>
 </div>
 
@@ -18,56 +18,38 @@
   <section class="card reveal-card stagger-1">
     <h2 class="card-title">
       <span class="card-title-node">
-        <span class="node-dot"></span>
+        <!-- <span class="node-dot"></span> -->
         <span>Admission Form · ভর্তি ফর্ম</span>
       </span>
-      <span class="badge badge-primary mono">POST /students</span>
+
     </h2>
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="stack">
       <div class="field">
         <label for="studentName">Student Name · শিক্ষার্থীর নাম *</label>
-        <input
-          id="studentName"
-          type="text"
-          class="input"
-          formControlName="studentName"
-          placeholder="e.g. MD. Karim"
-          maxlength="150"
-        />
+        <input id="studentName" type="text" class="input" formControlName="studentName" placeholder="e.g. MD. Karim"
+          maxlength="150" />
         @if (form.controls.studentName.touched && form.controls.studentName.invalid) {
-          <span class="field-error">Student name is required · নাম আবশ্যক</span>
+        <span class="field-error">Student name is required · নাম আবশ্যক</span>
         }
       </div>
 
       <div class="form-grid">
         <div class="field">
           <label for="phone">Mobile / Phone · মোবাইল নম্বর *</label>
-          <input
-            id="phone"
-            type="tel"
-            class="input mono"
-            formControlName="phone"
-            placeholder="017XXXXXXXX"
-            maxlength="30"
-          />
+          <input id="phone" type="tel" class="input mono" formControlName="phone" placeholder="017XXXXXXXX"
+            maxlength="30" />
           @if (form.controls.phone.touched && form.controls.phone.invalid) {
-            <span class="field-error">Mobile number is required · মোবাইল নম্বর আবশ্যক</span>
+          <span class="field-error">Mobile number is required · মোবাইল নম্বর আবশ্যক</span>
           }
         </div>
 
         <div class="field">
           <label for="email">Email · ইমেইল *</label>
-          <input
-            id="email"
-            type="email"
-            class="input"
-            formControlName="email"
-            placeholder="student@example.com"
-            maxlength="254"
-          />
+          <input id="email" type="email" class="input" formControlName="email" placeholder="student@example.com"
+            maxlength="254" />
           @if (form.controls.email.touched && form.controls.email.invalid) {
-            <span class="field-error">Valid email is required · সঠিক ইমেইল দিন</span>
+          <span class="field-error">Valid email is required · সঠিক ইমেইল দিন</span>
           }
         </div>
       </div>
@@ -78,34 +60,29 @@
           <select id="branchId" class="select" formControlName="branchId">
             <option [value]="0">Select branch · শাখা বাছুন</option>
             @for (branch of branchContext.branches(); track branch.branchId) {
-              <option [value]="branch.branchId">
-                {{ branch.branchName }} ({{ branch.branchCode }})
-              </option>
+            <option [value]="branch.branchId">
+              {{ branch.branchName }} ({{ branch.branchCode }})
+            </option>
             }
           </select>
           @if (form.controls.branchId.touched && form.controls.branchId.invalid) {
-            <span class="field-error">Branch is required · শাখা আবশ্যক</span>
+          <span class="field-error">Branch is required · শাখা আবশ্যক</span>
           }
         </div>
 
         <div class="field">
           <label for="programId">Program · প্রোগ্রাম *</label>
-          <select
-            id="programId"
-            class="select"
-            formControlName="programId"
-            (change)="onProgramChange($event)"
-            [disabled]="loadingPrograms()"
-          >
+          <select id="programId" class="select" formControlName="programId" (change)="onProgramChange($event)"
+            [disabled]="loadingPrograms()">
             <option [value]="0">Select program · প্রোগ্রাম বাছুন</option>
             @for (program of programs(); track program.programId) {
-              <option [value]="program.programId">
-                {{ program.programName }} ({{ program.programCode }})
-              </option>
+            <option [value]="program.programId">
+              {{ program.programName }} ({{ program.programCode }})
+            </option>
             }
           </select>
           @if (form.controls.programId.touched && form.controls.programId.invalid) {
-            <span class="field-error">Program is required · প্রোগ্রাম আবশ্যক</span>
+          <span class="field-error">Program is required · প্রোগ্রাম আবশ্যক</span>
           }
         </div>
       </div>
@@ -114,47 +91,41 @@
         <div class="courses-header">
           <label>Courses · কোর্সসমূহ (একাধিক নির্বাচন করা যাবে) *</label>
           @if (availableCourses().length > 0) {
-            <div class="course-bulk-actions">
-              <button type="button" class="btn btn-secondary btn-sm" (click)="selectAllCourses()">
-                Select All · সব নিন
-              </button>
-              <button type="button" class="btn btn-secondary btn-sm" (click)="clearCourses()">
-                Clear · বাদ দিন
-              </button>
-            </div>
+          <div class="course-bulk-actions">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="selectAllCourses()">
+              Select All · সব নিন
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="clearCourses()">
+              Clear · বাদ দিন
+            </button>
+          </div>
           }
         </div>
 
         @if (!selectedProgram()) {
-          <div class="empty-inline">
-            <app-icon name="layers" [size]="18" />
-            <span>Choose a program above to see its courses. · কোর্স দেখতে উপরে একটি প্রোগ্রাম বাছুন।</span>
-          </div>
+        <div class="empty-inline">
+          <app-icon name="layers" [size]="18" />
+          <span>Choose a program above to see its courses. · কোর্স দেখতে উপরে একটি প্রোগ্রাম বাছুন।</span>
+        </div>
         } @else if (availableCourses().length === 0) {
-          <div class="empty-inline">
-            <app-icon name="alert-circle" [size]="18" />
-            <span>This program has no courses. Add courses in Setup. · এই প্রোগ্রামে কোনো কোর্স নেই।</span>
-          </div>
+        <div class="empty-inline">
+          <app-icon name="alert-circle" [size]="18" />
+          <span>This program has no courses. Add courses in Setup. · এই প্রোগ্রামে কোনো কোর্স নেই।</span>
+        </div>
         } @else {
-          <div class="course-checklist">
-            @for (course of availableCourses(); track course.courseId) {
-              <label
-                class="course-option"
-                [class.selected]="selectedCourseIds().includes(course.courseId)"
-              >
-                <input
-                  type="checkbox"
-                  [checked]="selectedCourseIds().includes(course.courseId)"
-                  (change)="toggleCourse(course.courseId, $any($event.target).checked)"
-                />
-                <div class="course-option-meta">
-                  <strong>{{ course.courseName }}</strong>
-                  <span class="field-hint mono">{{ course.courseCode }}</span>
-                </div>
-                <span class="num course-fee-pill">{{ course.courseFee | taka }}</span>
-              </label>
-            }
-          </div>
+        <div class="course-checklist">
+          @for (course of availableCourses(); track course.courseId) {
+          <label class="course-option" [class.selected]="selectedCourseIds().includes(course.courseId)">
+            <input type="checkbox" [checked]="selectedCourseIds().includes(course.courseId)"
+              (change)="toggleCourse(course.courseId, $any($event.target).checked)" />
+            <div class="course-option-meta">
+              <strong>{{ course.courseName }}</strong>
+              <span class="field-hint mono">{{ course.courseCode }}</span>
+            </div>
+            <span class="num course-fee-pill">{{ course.courseFee | taka }}</span>
+          </label>
+          }
+        </div>
         }
       </div>
 
@@ -170,83 +141,77 @@
       </div>
 
       <div class="actions">
-        <button
-          type="submit"
-          class="btn btn-primary"
-          [disabled]="submitting() || branchContext.branches().length === 0"
-        >
+        <button type="submit" class="btn btn-primary"
+          [disabled]="submitting() || branchContext.branches().length === 0">
           @if (submitting()) {
-            <span class="busy-pulse"></span>
-            <span>Enrolling... · ভর্তি হচ্ছে...</span>
+          <span class="busy-pulse"></span>
+          <span>Enrolling... · ভর্তি হচ্ছে...</span>
           } @else {
-            <app-icon name="check" [size]="16" />
-            <span>Save Admission · ভর্তি সম্পন্ন করুন</span>
+          <app-icon name="check" [size]="16" />
+          <span>Save Admission · ভর্তি সম্পন্ন করুন</span>
           }
         </button>
       </div>
     </form>
   </section>
 
-  <section class="card reveal-card stagger-2">
+  <section class="card reveal-card stagger-1">
     <h2 class="card-title">
       <span class="card-title-node">
-        <span class="node-dot success"></span>
+        <!-- <span class="node-dot success"></span> -->
         <span>Enrollment Summary · ভর্তির হিসাব</span>
       </span>
     </h2>
 
     @if (enrolledResult(); as details) {
-      <div class="summary-header">
-        <div>
-          <div class="student-name">{{ details.student.studentName }}</div>
-          <div class="field-hint mono">
-            ID #{{ details.student.studentId }} · {{ details.student.phone }} · {{ details.student.email }}
-          </div>
-          <div class="field-hint mono">
-            Enrolled (Dhaka): {{ details.student.createdAt | dhakaDateTime }}
-          </div>
+    <div class="summary-header">
+      <div>
+        <div class="student-name">{{ details.student.studentName }}</div>
+        <div class="field-hint mono">
+          ID #{{ details.student.studentId }} · {{ details.student.phone }} · {{ details.student.email }}
         </div>
-        <a [routerLink]="['/students', details.student.studentId]" class="btn btn-accent btn-sm">
-          <span>Receive Payment · টাকা নিন</span>
-          <app-icon name="arrow-right" [size]="15" />
-        </a>
+        <div class="field-hint mono">
+          Enrolled (Dhaka): {{ details.student.createdAt | dateTime }}
+        </div>
       </div>
+      <a [routerLink]="['/students', details.student.studentId]" class="btn btn-accent btn-sm">
+        <span>Receive Payment · টাকা নিন</span>
+        <app-icon name="arrow-right" [size]="15" />
+      </a>
+    </div>
 
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Code · কোড</th>
-              <th>Course · কোর্স</th>
-              <th class="right">Fee · ফি</th>
-              <th class="right">Due · বকেয়া</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (course of details.courses; track course.studentCourseId) {
-              <tr>
-                <td><code>{{ course.courseCode }}</code></td>
-                <td>{{ course.courseName }}</td>
-                <td class="right num">{{ course.feeAtEnrollment | taka }}</td>
-                <td class="right num"><strong>{{ course.due | taka }}</strong></td>
-              </tr>
-            }
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colspan="2">Total Payable · মোট প্রদেয়</td>
-              <td class="right num">{{ details.totalFee | taka }}</td>
-              <td class="right num">{{ details.due | taka }}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Code · কোড</th>
+            <th>Course · কোর্স</th>
+            <th class="right">Fee · ফি</th>
+            <th class="right">Due · বকেয়া</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (course of details.courses; track course.studentCourseId) {
+          <tr>
+            <td><code>{{ course.courseCode }}</code></td>
+            <td>{{ course.courseName }}</td>
+            <td class="right num">{{ course.feeAtEnrollment | taka }}</td>
+            <td class="right num"><strong>{{ course.due | taka }}</strong></td>
+          </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">Total Payable · মোট প্রদেয়</td>
+            <td class="right num">{{ details.totalFee | taka }}</td>
+            <td class="right num">{{ details.due | taka }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
     } @else {
-      <app-empty-state
-        icon="wallet"
-        title="Ready for enrollment · ভর্তির জন্য প্রস্তুত"
-        description="Complete and save the admission form to inspect course-wise enrollment fees and open the student's payment ledger."
-      />
+    <app-empty-state icon="wallet" title="Ready for enrollment · ভর্তির জন্য প্রস্তুত"
+      description="Complete and save the admission form to inspect course-wise enrollment fees and open the student's payment ledger." />
     }
   </section>
 </div>

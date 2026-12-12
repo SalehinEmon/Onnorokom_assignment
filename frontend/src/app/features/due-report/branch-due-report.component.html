@@ -4,10 +4,10 @@
       <app-icon name="bar-chart" [size]="26" />
       <span>Branch Due Report (Program-wise) · শাখার বকেয়া রিপোর্ট</span>
     </h1>
-    <p class="page-subtitle">
+    <!-- <p class="page-subtitle">
       Total outstanding due for students admitted in a branch node, grouped by program.
       · একটি শাখায় ভর্তি হওয়া শিক্ষার্থীদের প্রোগ্রামভিত্তিক মোট বকেয়া।
-    </p>
+    </p> -->
   </div>
 </div>
 
@@ -17,21 +17,16 @@
   <div class="controls-row">
     <div class="field">
       <label for="due-report-branch">Branch · শাখা</label>
-      <select
-        id="due-report-branch"
-        class="select"
-        [value]="branchId() ?? ''"
-        (change)="onBranchSelect($event)"
-        [disabled]="branchContext.branches().length === 0"
-      >
+      <select id="due-report-branch" class="select" [value]="branchId() ?? ''" (change)="onBranchSelect($event)"
+        [disabled]="branchContext.branches().length === 0">
         @if (branchContext.branches().length === 0) {
-          <option value="">No branch · শাখা নেই</option>
+        <option value="">No branch · শাখা নেই</option>
         } @else {
-          @for (branch of branchContext.branches(); track branch.branchId) {
-            <option [value]="branch.branchId">
-              {{ branch.branchName }} ({{ branch.branchCode }})
-            </option>
-          }
+        @for (branch of branchContext.branches(); track branch.branchId) {
+        <option [value]="branch.branchId">
+          {{ branch.branchName }} ({{ branch.branchCode }})
+        </option>
+        }
         }
       </select>
     </div>
@@ -39,11 +34,11 @@
     <div>
       <button type="button" class="btn btn-secondary" (click)="loadData()" [disabled]="loading()">
         @if (loading()) {
-          <span class="busy-pulse"></span>
-          <span>Loading...</span>
+        <span class="busy-pulse"></span>
+        <span>Loading...</span>
         } @else {
-          <app-icon name="refresh" [size]="16" />
-          <span>Refresh · রিফ্রেশ</span>
+        <app-icon name="refresh" [size]="16" />
+        <span>Refresh · রিফ্রেশ</span>
         }
       </button>
     </div>
@@ -84,128 +79,117 @@
 <section class="card reveal-card stagger-2">
   <h2 class="card-title">
     <span class="card-title-node">
-      <span class="node-dot accent"></span>
+      <!-- <span class="node-dot accent"></span> -->
       <span>Due Breakdown by Program · প্রোগ্রাম অনুযায়ী বকেয়া</span>
     </span>
   </h2>
 
   @if (loading() && students().length === 0) {
-    <app-skeleton-block [rows]="4" />
+  <app-skeleton-block [rows]="4" />
   } @else if (programDueRows().length === 0) {
-    <app-empty-state
-      icon="bar-chart"
-      title="No students enrolled in this branch · কোনো শিক্ষার্থী ভর্তি হয়নি"
-      description="Admit students into this branch to monitor program-level dues and collect installments."
-      actionLabel="Go to Admission · ভর্তি ফর্মে যান"
-      actionRoute="/admission"
-    />
+  <app-empty-state icon="bar-chart" title="No students enrolled in this branch · কোনো শিক্ষার্থী ভর্তি হয়নি"
+    description="Admit students into this branch to monitor program-level dues and collect installments."
+    actionLabel="Go to Admission · ভর্তি ফর্মে যান" actionRoute="/admission" />
   } @else {
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Program · প্রোগ্রাম</th>
-            <th class="right">Students · শিক্ষার্থী</th>
-            <th class="right">With Due · বকেয়া</th>
-            <th class="right">Total Payable · মোট ফি</th>
-            <th class="right">Total Paid · মোট জমা</th>
-            <th class="right">Total Due · মোট বকেয়া</th>
-            <th>Details · তালিকা</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of programDueRows(); track row.programId) {
-            <tr>
-              <td>
-                <strong>{{ row.programName }}</strong>
-                <span class="badge badge-neutral mono">{{ row.programCode }}</span>
-              </td>
-              <td class="right num">{{ row.studentCount }}</td>
-              <td class="right num">{{ row.studentsWithDue }}</td>
-              <td class="right num">{{ row.totalFee | taka }}</td>
-              <td class="right num paid-cell">{{ row.totalPaid | taka }}</td>
-              <td class="right num">
-                @if (row.totalDue > 0) {
-                  <span class="badge badge-danger">{{ row.totalDue | taka }}</span>
-                } @else {
-                  <span class="badge badge-success">৳ 0</span>
-                }
-              </td>
-              <td>
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-sm"
-                  (click)="toggleProgramStudents(row.programId)"
-                >
-                  <app-icon
-                    [name]="expandedProgramId() === row.programId ? 'chevron-up' : 'chevron-down'"
-                    [size]="14"
-                  />
-                  <span>{{ expandedProgramId() === row.programId ? 'Hide · লুকান' : 'Students · দেখুন' }}</span>
-                </button>
-              </td>
-            </tr>
-
-            @if (expandedProgramId() === row.programId) {
-              <tr>
-                <td colspan="7" class="nested-cell">
-                  <div class="nested-wrap">
-                    <table class="data-table">
-                      <thead>
-                        <tr>
-                          <th>Student · শিক্ষার্থী</th>
-                          <th>Phone · মোবাইল</th>
-                          <th class="right">Payable · ফি</th>
-                          <th class="right">Paid · জমা</th>
-                          <th class="right">Due · বকেয়া</th>
-                          <th></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @for (s of row.students; track s.studentId) {
-                          <tr>
-                            <td>
-                              <strong>{{ s.studentName }}</strong>
-                              <span class="mono field-hint">#{{ s.studentId }}</span>
-                            </td>
-                            <td class="mono">{{ s.phone }}</td>
-                            <td class="right num">{{ s.totalFee | taka }}</td>
-                            <td class="right num">{{ s.totalPaid | taka }}</td>
-                            <td class="right num">
-                              @if (s.due > 0) {
-                                <strong class="due-text">{{ s.due | taka }}</strong>
-                              } @else {
-                                <span class="badge badge-success">Paid</span>
-                              }
-                            </td>
-                            <td>
-                              <a [routerLink]="['/students', s.studentId]" class="btn btn-secondary btn-sm">
-                                <span>Open Ledger · হিসাব</span>
-                                <app-icon name="arrow-right" [size]="13" />
-                              </a>
-                            </td>
-                          </tr>
-                        }
-                      </tbody>
-                    </table>
-                  </div>
-                </td>
-              </tr>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Program · প্রোগ্রাম</th>
+          <th class="right">Students · শিক্ষার্থী</th>
+          <th class="right">With Due · বকেয়া</th>
+          <th class="right">Total Payable · মোট ফি</th>
+          <th class="right">Total Paid · মোট জমা</th>
+          <th class="right">Total Due · মোট বকেয়া</th>
+          <th>Details · তালিকা</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of programDueRows(); track row.programId) {
+        <tr>
+          <td>
+            <strong>{{ row.programName }}</strong>
+            <span class="badge badge-neutral mono">{{ row.programCode }}</span>
+          </td>
+          <td class="right num">{{ row.studentCount }}</td>
+          <td class="right num">{{ row.studentsWithDue }}</td>
+          <td class="right num">{{ row.totalFee | taka }}</td>
+          <td class="right num paid-cell">{{ row.totalPaid | taka }}</td>
+          <td class="right num">
+            @if (row.totalDue > 0) {
+            <span class="badge badge-danger">{{ row.totalDue | taka }}</span>
+            } @else {
+            <span class="badge badge-success">৳ 0</span>
             }
-          }
-        </tbody>
-        <tfoot>
-          <tr>
-            <td>Grand Total · সর্বমোট</td>
-            <td class="right num">{{ grandTotals().studentCount }}</td>
-            <td class="right num">{{ grandTotals().studentsWithDue }}</td>
-            <td class="right num">{{ grandTotals().totalFee | taka }}</td>
-            <td class="right num">{{ grandTotals().totalPaid | taka }}</td>
-            <td class="right num">{{ grandTotals().totalDue | taka }}</td>
-            <td></td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
+          </td>
+          <td>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="toggleProgramStudents(row.programId)">
+              <app-icon [name]="expandedProgramId() === row.programId ? 'chevron-up' : 'chevron-down'" [size]="14" />
+              <span>{{ expandedProgramId() === row.programId ? 'Hide · লুকান' : 'Students · দেখুন' }}</span>
+            </button>
+          </td>
+        </tr>
+
+        @if (expandedProgramId() === row.programId) {
+        <tr>
+          <td colspan="7" class="nested-cell">
+            <div class="nested-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student · শিক্ষার্থী</th>
+                    <th>Phone · মোবাইল</th>
+                    <th class="right">Payable · ফি</th>
+                    <th class="right">Paid · জমা</th>
+                    <th class="right">Due · বকেয়া</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (s of row.students; track s.studentId) {
+                  <tr>
+                    <td>
+                      <strong>{{ s.studentName }}</strong>
+                      <span class="mono field-hint">#{{ s.studentId }}</span>
+                    </td>
+                    <td class="mono">{{ s.phone }}</td>
+                    <td class="right num">{{ s.totalFee | taka }}</td>
+                    <td class="right num">{{ s.totalPaid | taka }}</td>
+                    <td class="right num">
+                      @if (s.due > 0) {
+                      <strong class="due-text">{{ s.due | taka }}</strong>
+                      } @else {
+                      <span class="badge badge-success">Paid</span>
+                      }
+                    </td>
+                    <td>
+                      <a [routerLink]="['/students', s.studentId]" class="btn btn-secondary btn-sm">
+                        <span>Open Ledger · হিসাব</span>
+                        <app-icon name="arrow-right" [size]="13" />
+                      </a>
+                    </td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </td>
+        </tr>
+        }
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <td>Grand Total · সর্বমোট</td>
+          <td class="right num">{{ grandTotals().studentCount }}</td>
+          <td class="right num">{{ grandTotals().studentsWithDue }}</td>
+          <td class="right num">{{ grandTotals().totalFee | taka }}</td>
+          <td class="right num">{{ grandTotals().totalPaid | taka }}</td>
+          <td class="right num">{{ grandTotals().totalDue | taka }}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
   }
 </section>

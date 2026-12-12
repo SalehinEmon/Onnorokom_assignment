@@ -2,10 +2,13 @@ import { Component, OnInit, computed, effect, inject, signal } from '@angular/co
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize, switchMap } from 'rxjs';
-import { Course, Program, StudentDetailsResponse } from '../../core/models/api.models';
-import { DhakaDateTimePipe, TakaPipe } from '../../core/pipes/dhaka-format.pipes';
-import { ApiClientService } from '../../core/services/api-client.service';
+import { Course } from '../../core/models/course.model';
+import { Program } from '../../core/models/program.model';
+import { StudentDetailsResponse } from '../../core/models/student-details-response.model';
+import { DhakaDateTimePipe, TakaPipe } from '../../core/pipes/date-format-pipes';
 import { BranchContextService } from '../../core/services/branch-context.service';
+import { ProgramService } from '../../core/services/program.service';
+import { StudentService } from '../../core/services/student.service';
 import { extractApiErrorMessage } from '../../core/utils/api-error.util';
 import { AlertBannerComponent } from '../../shared/components/alert-banner.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
@@ -28,7 +31,8 @@ import { IconComponent } from '../../shared/components/icon.component';
 })
 export class AdmissionComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
-  private readonly api = inject(ApiClientService);
+  private readonly programService = inject(ProgramService);
+  private readonly studentService = inject(StudentService);
   protected readonly branchContext = inject(BranchContextService);
 
   readonly programs = signal<Program[]>([]);
@@ -80,7 +84,7 @@ export class AdmissionComponent implements OnInit {
 
   loadPrograms(): void {
     this.loadingPrograms.set(true);
-    this.api
+    this.programService
       .getPrograms()
       .pipe(finalize(() => this.loadingPrograms.set(false)))
       .subscribe({
@@ -144,7 +148,7 @@ export class AdmissionComponent implements OnInit {
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    this.api
+    this.studentService
       .createStudent({
         studentName: raw.studentName.trim(),
         email: raw.email.trim(),
@@ -154,7 +158,7 @@ export class AdmissionComponent implements OnInit {
         courseIds,
       })
       .pipe(
-        switchMap((created) => this.api.getStudentById(created.studentId)),
+        switchMap((created) => this.studentService.getStudentById(created.studentId)),
         finalize(() => this.submitting.set(false))
       )
       .subscribe({

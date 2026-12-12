@@ -10,7 +10,7 @@ builder.AddPostgresDbContext();
 
 builder.AddCacheServices();
 builder.AddServices();
-
+builder.Services.AddCors();
 
 
 builder.Services.AddControllers();

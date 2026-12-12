@@ -1,6 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { ApiClientService } from './core/services/api-client.service';
 import { BranchContextService } from './core/services/branch-context.service';
 import { getTodayInDhaka } from './core/utils/dhaka-date.util';
 import { AlertBannerComponent } from './shared/components/alert-banner.component';
@@ -23,7 +22,6 @@ import { NetworkFlowBannerComponent } from './shared/components/network-flow-ban
 })
 export class App implements OnInit {
   protected readonly branchContext = inject(BranchContextService);
-  protected readonly api = inject(ApiClientService);
   protected readonly todayDhaka = getTodayInDhaka();
 
   ngOnInit(): void {

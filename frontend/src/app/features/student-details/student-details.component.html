@@ -8,27 +8,27 @@
     </div>
     <h1 class="page-title">
       @if (details(); as d) {
-        <span>{{ d.student.studentName }}</span>
-        <span class="badge badge-neutral mono">#{{ d.student.studentId }}</span>
+      <span>{{ d.student.studentName }}</span>
+      <span class="badge badge-neutral mono">#{{ d.student.studentId }}</span>
       } @else {
-        <span>Student Details · শিক্ষার্থীর হিসাব</span>
+      <span>Student Details · শিক্ষার্থীর হিসাব</span>
       }
     </h1>
     @if (details(); as d) {
-      <p class="page-subtitle">
-        <span class="mono">{{ d.student.phone }}</span> · {{ d.student.email }} · {{ branchName() }} · {{ programName() }}
-        · Admitted: <span class="mono">{{ d.student.createdAt | dhakaDateTime }}</span>
-      </p>
+    <p class="page-subtitle">
+      <span class="mono">{{ d.student.phone }}</span> · {{ d.student.email }} · {{ branchName() }} · {{ programName() }}
+      · Admitted: <span class="mono">{{ d.student.createdAt | dateTime }}</span>
+    </p>
     }
   </div>
   <div>
     <button type="button" class="btn btn-secondary" (click)="loadStudentLedger()" [disabled]="loading()">
       @if (loading()) {
-        <span class="busy-pulse"></span>
-        <span>Refreshing...</span>
+      <span class="busy-pulse"></span>
+      <span>Refreshing...</span>
       } @else {
-        <app-icon name="refresh" [size]="16" />
-        <span>Refresh · রিফ্রেশ</span>
+      <app-icon name="refresh" [size]="16" />
+      <span>Refresh · রিফ্রেশ</span>
       }
     </button>
   </div>
@@ -38,270 +38,224 @@
 <app-alert-banner [message]="successMessage()" variant="success" (dismissed)="successMessage.set(null)" />
 
 @if (loading() && !details()) {
-  <div class="card">
-    <app-skeleton-block [rows]="4" />
-  </div>
+<div class="card">
+  <app-skeleton-block [rows]="4" />
+</div>
 } @else if (details(); as d) {
-  <div class="kpi-grid-asymmetric">
-    <div class="kpi-card reveal-card stagger-1">
-      <div class="kpi-label">
-        <app-icon name="layers" [size]="15" />
-        <span>Total Payable · মোট ফি</span>
-      </div>
-      <div class="kpi-value num">{{ d.totalFee | taka }}</div>
+<div class="kpi-grid-asymmetric">
+  <div class="kpi-card reveal-card stagger-1">
+    <div class="kpi-label">
+      <app-icon name="layers" [size]="15" />
+      <span>Total Payable · মোট ফি</span>
     </div>
-    <div class="kpi-card success-top reveal-card stagger-2">
-      <div class="kpi-label">
-        <app-icon name="check" [size]="15" />
-        <span>Total Paid · মোট জমা</span>
-      </div>
-      <div class="kpi-value success num">{{ d.totalPaid | taka }}</div>
+    <div class="kpi-value num">{{ d.totalFee | taka }}</div>
+  </div>
+  <div class="kpi-card success-top reveal-card stagger-2">
+    <div class="kpi-label">
+      <app-icon name="check" [size]="15" />
+      <span>Total Paid · মোট জমা</span>
     </div>
-    <div class="kpi-card danger-top reveal-card stagger-3">
-      <div class="kpi-label">
-        <app-icon name="wallet" [size]="15" />
-        <span>Total Due · মোট বকেয়া</span>
-      </div>
-      <div class="kpi-value num" [class.danger]="d.due > 0" [class.success]="d.due === 0">
-        {{ d.due | taka }}
-      </div>
+    <div class="kpi-value success num">{{ d.totalPaid | taka }}</div>
+  </div>
+  <div class="kpi-card danger-top reveal-card stagger-3">
+    <div class="kpi-label">
+      <app-icon name="wallet" [size]="15" />
+      <span>Total Due · মোট বকেয়া</span>
+    </div>
+    <div class="kpi-value num" [class.danger]="d.due > 0" [class.success]="d.due === 0">
+      {{ d.due | taka }}
     </div>
   </div>
+</div>
 
-  <div class="split-grid details-grid">
-    <section class="card reveal-card stagger-2">
-      <h2 class="card-title">
-        <span class="card-title-node">
-          <span class="node-dot"></span>
-          <span>Course-wise Fee Breakdown · কোর্সভিত্তিক হিসাব</span>
-        </span>
-      </h2>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Course · কোর্স</th>
-              <th class="right">Fee · ফি</th>
-              <th class="right">Paid · জমা</th>
-              <th class="right">Due · বকেয়া</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (course of d.courses; track course.studentCourseId) {
-              <tr>
-                <td>
-                  <strong>{{ course.courseName }}</strong>
-                  <div class="field-hint mono">
-                    <code>{{ course.courseCode }}</code> · Enrollment #{{ course.studentCourseId }}
-                  </div>
-                </td>
-                <td class="right num">{{ course.feeAtEnrollment | taka }}</td>
-                <td class="right num paid-text">{{ course.paid | taka }}</td>
-                <td class="right num">
-                  @if (course.due > 0) {
-                    <span class="badge badge-danger">{{ course.due | taka }}</span>
-                  } @else {
-                    <span class="badge badge-success">Paid</span>
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
-          <tfoot>
-            <tr>
-              <td>Total · মোট</td>
-              <td class="right num">{{ d.totalFee | taka }}</td>
-              <td class="right num">{{ d.totalPaid | taka }}</td>
-              <td class="right num">{{ d.due | taka }}</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-    </section>
-
-    <section class="card reveal-card stagger-3">
-      <h2 class="card-title">
-        <span class="card-title-node">
-          <span class="node-dot accent"></span>
-          <span>Receive Payment · টাকা নিন</span>
-        </span>
-        <span class="badge badge-primary mono">POST /payments</span>
-      </h2>
-
-      @if (d.due <= 0) {
-        <app-empty-state
-          icon="check"
-          title="All dues settled · সম্পূর্ণ পরিশোধিত"
-          description="Every enrolled course for this student has a zero remaining due balance."
-        />
-      } @else {
-        <form [formGroup]="paymentForm" (ngSubmit)="submitPayment()" class="stack">
-          <div class="field">
-            <label for="studentCourseId">Enrolled Course · কোর্স বাছুন *</label>
-            <select id="studentCourseId" class="select" formControlName="studentCourseId">
-              @for (course of d.courses; track course.studentCourseId) {
-                <option [value]="course.studentCourseId" [disabled]="course.due <= 0">
-                  {{ course.courseName }} ({{ course.courseCode }}) — Due: {{ course.due | taka }}
-                </option>
-              }
-            </select>
-          </div>
-
-          @if (selectedCourseForPayment(); as activeCourse) {
-            <div class="course-due-info">
-              <span>Selected course remaining due · এই কোর্সের বকেয়া:</span>
-              <strong class="num">{{ activeCourse.due | taka }}</strong>
-            </div>
-          }
-
-          <div class="field">
-            <div class="amount-label-row">
-              <label for="paymentAmount">Amount (৳) · টাকার পরিমাণ *</label>
-              <button
-                type="button"
-                class="btn btn-secondary btn-sm"
-                (click)="fillFullDue()"
-                [disabled]="!selectedCourseForPayment() || selectedCourseForPayment()!.due <= 0"
-              >
-                Fill Full Due · পুরো বকেয়া
-              </button>
-            </div>
-            <input
-              id="paymentAmount"
-              type="number"
-              min="0.01"
-              step="0.01"
-              class="input num"
-              formControlName="amount"
-              placeholder="Enter amount"
-            />
-          </div>
-
-          <div class="actions">
-            <button
-              type="submit"
-              class="btn btn-primary"
-              [disabled]="submittingPayment() || d.due <= 0"
-            >
-              @if (submittingPayment()) {
-                <span class="busy-pulse"></span>
-                <span>Processing... · জমা হচ্ছে...</span>
-              } @else {
-                <app-icon name="wallet" [size]="16" />
-                <span>Receive Payment · টাকা নিন</span>
-              }
-            </button>
-          </div>
-        </form>
-      }
-    </section>
-  </div>
-
-  <section class="card payments-card reveal-card stagger-4">
+<div class="split-grid details-grid">
+  <section class="card reveal-card stagger-2">
     <h2 class="card-title">
-      <span class="card-title-node">
-        <span class="node-dot success"></span>
-        <span>Payment History &amp; Reversals · পেমেন্ট তালিকা ও রিভার্সাল</span>
-      </span>
-      <span class="badge badge-neutral mono">Entries: {{ allPayments().length }}</span>
+    
+    </h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Course · কোর্স</th>
+            <th class="right">Fee · ফি</th>
+            <th class="right">Paid · জমা</th>
+            <th class="right">Due · বকেয়া</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (course of d.courses; track course.studentCourseId) {
+          <tr>
+            <td>
+              <strong>{{ course.courseName }}</strong>
+              <div class="field-hint mono">
+                <code>{{ course.courseCode }}</code> · Enrollment #{{ course.studentCourseId }}
+              </div>
+            </td>
+            <td class="right num">{{ course.feeAtEnrollment | taka }}</td>
+            <td class="right num paid-text">{{ course.paid | taka }}</td>
+            <td class="right num">
+              @if (course.due > 0) {
+              <span class="badge badge-danger">{{ course.due | taka }}</span>
+              } @else {
+              <span class="badge badge-success">Paid</span>
+              }
+            </td>
+          </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>Total · মোট</td>
+            <td class="right num">{{ d.totalFee | taka }}</td>
+            <td class="right num">{{ d.totalPaid | taka }}</td>
+            <td class="right num">{{ d.due | taka }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="card reveal-card stagger-3">
+    <h2 class="card-title">
+   
+      <span class="badge badge-primary mono">POST /payments</span>
     </h2>
 
-    @if (allPayments().length === 0) {
-      <app-empty-state
-        icon="wallet"
-        title="No payments recorded yet · এখনো কোনো পেমেন্ট হয়নি"
-        description="Use the Receive Payment panel above to collect the student's first installment."
-      />
+    @if (d.due
+    <= 0) { <app-empty-state icon="check" title="All dues settled · সম্পূর্ণ পরিশোধিত"
+      description="Every enrolled course for this student has a zero remaining due balance." />
     } @else {
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Payment ID</th>
-              <th>Course · কোর্স</th>
-              <th class="right">Amount · অঙ্ক</th>
-              <th>Paid At (Dhaka) · জমার সময়</th>
-              <th>Status · অবস্থা</th>
-              <th>Action · কাজ</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (payment of allPayments(); track payment.paymentId) {
-              <tr [class.reversed-row]="payment.isReversed">
-                <td class="num">#{{ payment.paymentId }}</td>
-                <td>
-                  <strong>{{ payment.courseName }}</strong>
-                  <div class="field-hint"><code>{{ payment.courseCode }}</code></div>
-                </td>
-                <td class="right num"><strong>{{ payment.paidAmount | taka }}</strong></td>
-                <td class="mono time-cell">{{ payment.paidAt | dhakaDateTime }}</td>
-                <td>
-                  @if (payment.isReversed) {
-                    <span class="badge badge-danger">Reversed · রিভার্সড</span>
-                    @if (payment.reversedAt) {
-                      <div class="field-hint mono">{{ payment.reversedAt | dhakaDateTime }}</div>
-                    }
-                  } @else {
-                    <span class="badge badge-success">Active · কার্যকর</span>
-                  }
-                </td>
-                <td>
-                  @if (!payment.isReversed) {
-                    @if (pendingReversePaymentId() === payment.paymentId) {
-                      <div class="reverse-confirm-box">
-                        <input
-                          type="text"
-                          class="input reason-input"
-                          [value]="reverseReasonNote()"
-                          (input)="reverseReasonNote.set($any($event.target).value)"
-                          placeholder="Reason for reversal · রিভার্সের কারণ লিখুন *"
-                        />
-                        <div class="reverse-confirm-actions">
-                          <button
-                            type="button"
-                            class="btn btn-danger btn-sm"
-                            [disabled]="reversingPaymentId() !== null"
-                            (click)="confirmReverse(payment.paymentId)"
-                          >
-                            @if (reversingPaymentId() === payment.paymentId) {
-                              <span class="busy-pulse"></span>
-                              <span>Reversing...</span>
-                            } @else {
-                              <app-icon name="check" [size]="14" />
-                              <span>Confirm Reverse · নিশ্চিত করুন</span>
-                            }
-                          </button>
-                          <button
-                            type="button"
-                            class="btn btn-secondary btn-sm"
-                            [disabled]="reversingPaymentId() !== null"
-                            (click)="cancelReverse()"
-                          >
-                            <app-icon name="x" [size]="14" />
-                            <span>Cancel · বাতিল</span>
-                          </button>
-                        </div>
-                      </div>
-                    } @else {
-                      <button
-                        type="button"
-                        class="btn btn-danger btn-sm"
-                        [disabled]="reversingPaymentId() !== null"
-                        (click)="requestReverse(payment.paymentId)"
-                      >
-                        <app-icon name="rotate-ccw" [size]="14" />
-                        <span>Reverse · রিভার্স</span>
-                      </button>
-                    }
-                  } @else {
-                    <span class="field-hint mono">LOCKED</span>
-                  }
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+    <form [formGroup]="paymentForm" (ngSubmit)="submitPayment()" class="stack">
+      <div class="field">
+        <label for="studentCourseId">Enrolled Course · কোর্স বাছুন *</label>
+        <select id="studentCourseId" class="select" formControlName="studentCourseId">
+          @for (course of d.courses; track course.studentCourseId) {
+          <option [value]="course.studentCourseId" [disabled]="course.due <= 0">
+            {{ course.courseName }} ({{ course.courseCode }}) — Due: {{ course.due | taka }}
+          </option>
+          }
+        </select>
       </div>
+
+      @if (selectedCourseForPayment(); as activeCourse) {
+      <div class="course-due-info">
+        <span>Selected course remaining due · এই কোর্সের বকেয়া:</span>
+        <strong class="num">{{ activeCourse.due | taka }}</strong>
+      </div>
+      }
+
+      <div class="field">
+        <div class="amount-label-row">
+          <label for="paymentAmount">Amount (৳) · টাকার পরিমাণ *</label>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="fillFullDue()"
+            [disabled]="!selectedCourseForPayment() || selectedCourseForPayment()!.due <= 0">
+            Fill Full Due · পুরো বকেয়া
+          </button>
+        </div>
+        <input id="paymentAmount" type="number" min="0.01" step="0.01" class="input num" formControlName="amount"
+          placeholder="Enter amount" />
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" [disabled]="submittingPayment() || d.due <= 0">
+          @if (submittingPayment()) {
+          <span class="busy-pulse"></span>
+          <span>Processing... · জমা হচ্ছে...</span>
+          } @else {
+          <app-icon name="wallet" [size]="16" />
+          <span>Receive Payment · টাকা নিন</span>
+          }
+        </button>
+      </div>
+    </form>
     }
   </section>
+</div>
+
+<section class="card payments-card reveal-card stagger-4">
+  <h2 class="card-title">
+
+    <span class="badge badge-neutral mono">Entries: {{ allPayments().length }}</span>
+  </h2>
+
+  @if (allPayments().length === 0) {
+  <app-empty-state icon="wallet" title="No payments recorded yet · এখনো কোনো পেমেন্ট হয়নি"
+    description="Use the Receive Payment panel above to collect the student's first installment." />
+  } @else {
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Payment ID</th>
+          <th>Course · কোর্স</th>
+          <th class="right">Amount · অঙ্ক</th>
+          <th>Paid At (Dhaka) · জমার সময়</th>
+          <th>Status · অবস্থা</th>
+          <th>Action · কাজ</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (payment of allPayments(); track payment.paymentId) {
+        <tr [class.reversed-row]="payment.isReversed">
+          <td class="num">#{{ payment.paymentId }}</td>
+          <td>
+            <strong>{{ payment.courseName }}</strong>
+            <div class="field-hint"><code>{{ payment.courseCode }}</code></div>
+          </td>
+          <td class="right num"><strong>{{ payment.paidAmount | taka }}</strong></td>
+          <td class="mono time-cell">{{ payment.paidAt | dateTime }}</td>
+          <td>
+            @if (payment.isReversed) {
+            <span class="badge badge-danger">Reversed · রিভার্সড</span>
+            @if (payment.reversedAt) {
+            <div class="field-hint mono">{{ payment.reversedAt | dateTime }}</div>
+            }
+            } @else {
+            <span class="badge badge-success">Active · কার্যকর</span>
+            }
+          </td>
+          <td>
+            @if (!payment.isReversed) {
+            @if (pendingReversePaymentId() === payment.paymentId) {
+            <div class="reverse-confirm-box">
+              <input type="text" class="input reason-input" [value]="reverseReasonNote()"
+                (input)="reverseReasonNote.set($any($event.target).value)"
+                placeholder="Reason for reversal · রিভার্সের কারণ লিখুন *" />
+              <div class="reverse-confirm-actions">
+                <button type="button" class="btn btn-danger btn-sm" [disabled]="reversingPaymentId() !== null"
+                  (click)="confirmReverse(payment.paymentId)">
+                  @if (reversingPaymentId() === payment.paymentId) {
+                  <span class="busy-pulse"></span>
+                  <span>Reversing...</span>
+                  } @else {
+                  <app-icon name="check" [size]="14" />
+                  <span>Confirm Reverse · নিশ্চিত করুন</span>
+                  }
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" [disabled]="reversingPaymentId() !== null"
+                  (click)="cancelReverse()">
+                  <app-icon name="x" [size]="14" />
+                  <span>Cancel · বাতিল</span>
+                </button>
+              </div>
+            </div>
+            } @else {
+            <button type="button" class="btn btn-danger btn-sm" [disabled]="reversingPaymentId() !== null"
+              (click)="requestReverse(payment.paymentId)">
+              <app-icon name="rotate-ccw" [size]="14" />
+              <span>Reverse · রিভার্স</span>
+            </button>
+            }
+            } @else {
+            <span class="field-hint mono">LOCKED</span>
+            }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+</section>
 }

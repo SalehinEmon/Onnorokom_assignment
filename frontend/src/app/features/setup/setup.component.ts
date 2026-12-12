@@ -8,10 +8,14 @@ import {
   Validators,
 } from '@angular/forms';
 import { finalize } from 'rxjs';
-import { Course, CreateCourseRequest, Program } from '../../core/models/api.models';
-import { DhakaDateTimePipe, TakaPipe } from '../../core/pipes/dhaka-format.pipes';
-import { ApiClientService } from '../../core/services/api-client.service';
+import { Course } from '../../core/models/course.model';
+import { CreateCourseRequest } from '../../core/models/create-course-request.model';
+import { Program } from '../../core/models/program.model';
+import { DhakaDateTimePipe, TakaPipe } from '../../core/pipes/date-format-pipes';
 import { BranchContextService } from '../../core/services/branch-context.service';
+import { BranchService } from '../../core/services/branch.service';
+import { CourseService } from '../../core/services/course.service';
+import { ProgramService } from '../../core/services/program.service';
 import { extractApiErrorMessage } from '../../core/utils/api-error.util';
 import { AlertBannerComponent } from '../../shared/components/alert-banner.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state.component';
@@ -41,7 +45,9 @@ type CourseFormGroup = FormGroup<{
 })
 export class SetupComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
-  private readonly api = inject(ApiClientService);
+  private readonly branchService = inject(BranchService);
+  private readonly programService = inject(ProgramService);
+  private readonly courseService = inject(CourseService);
   protected readonly branchContext = inject(BranchContextService);
 
   readonly programs = signal<Program[]>([]);
@@ -122,7 +128,7 @@ export class SetupComponent implements OnInit {
 
   loadPrograms(): void {
     this.loadingPrograms.set(true);
-    this.api
+    this.programService
       .getPrograms()
       .pipe(finalize(() => this.loadingPrograms.set(false)))
       .subscribe({
@@ -157,7 +163,7 @@ export class SetupComponent implements OnInit {
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    this.api
+    this.branchService
       .createBranch({
         branchCode: raw.branchCode.trim(),
         branchName: raw.branchName.trim(),
@@ -239,7 +245,7 @@ export class SetupComponent implements OnInit {
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    this.api
+    this.programService
       .createProgram(payload)
       .pipe(finalize(() => this.submittingProgram.set(false)))
       .subscribe({
@@ -286,7 +292,7 @@ export class SetupComponent implements OnInit {
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    this.api
+    this.courseService
       .updateCourseFee(course.courseId, { courseFee: nextFee })
       .pipe(finalize(() => this.updatingCourseId.set(null)))
       .subscribe({

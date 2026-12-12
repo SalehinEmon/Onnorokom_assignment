@@ -144,7 +144,7 @@
 
 .nav-link.active {
   color: var(--color-primary);
-  border-bottom-color: var(--color-accent-ring);
+  /* border-bottom-color: var(--color-accent-ring); */
   background: var(--color-accent-soft);
   font-weight: 500;
 }
@@ -186,6 +186,7 @@
   .branch-picker {
     width: 100%;
   }
+
   .nav-link {
     padding: 10px 10px;
     font-size: 0.84rem;

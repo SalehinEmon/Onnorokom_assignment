@@ -1,10 +1,10 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
-import { BranchCollectionsResponse } from '../../core/models/api.models';
-import { DhakaDateTimePipe, TakaPipe } from '../../core/pipes/dhaka-format.pipes';
-import { ApiClientService } from '../../core/services/api-client.service';
+import { BranchCollectionsResponse } from '../../core/models/branch-collections-response.model';
+import { DhakaDateTimePipe, TakaPipe } from '../../core/pipes/date-format-pipes';
 import { BranchContextService } from '../../core/services/branch-context.service';
+import { BranchService } from '../../core/services/branch.service';
 import { extractApiErrorMessage } from '../../core/utils/api-error.util';
 import { getTodayInDhaka } from '../../core/utils/dhaka-date.util';
 import { AlertBannerComponent } from '../../shared/components/alert-banner.component';
@@ -28,7 +28,7 @@ import { SkeletonBlockComponent } from '../../shared/components/skeleton-block.c
   styleUrl: './daily-collection.component.css',
 })
 export class DailyCollectionComponent {
-  private readonly api = inject(ApiClientService);
+  private readonly branchService = inject(BranchService);
   protected readonly branchContext = inject(BranchContextService);
 
   readonly branchId = signal<number | null>(null);
@@ -88,7 +88,7 @@ export class DailyCollectionComponent {
     this.loading.set(true);
     this.errorMessage.set(null);
 
-    this.api
+    this.branchService
       .getBranchCollections(branchId, date)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
