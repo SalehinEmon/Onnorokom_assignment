@@ -2,5 +2,5 @@ import { AppEnvironment, readRuntimeApiUrl } from './environment.model';
 
 export const environment: AppEnvironment = {
   production: true,
-  apiBaseUrl: 'http://localhost:5059',
+  apiBaseUrl: 'http://localhost:8080',
 };
